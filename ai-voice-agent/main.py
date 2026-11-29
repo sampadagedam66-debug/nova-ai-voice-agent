@@ -1,4 +1,5 @@
 import webbrowser
+import subprocess
 import speech_recognition as sr
 import pyttsx3
 
@@ -13,34 +14,41 @@ SITES = {
     "chatgpt": "https://chatgpt.com",
 }
 
-# Text-to-speech setup
+APPS = {
+    "calculator": "calc.exe",
+    "notepad": "notepad.exe",
+}
+
 engine = pyttsx3.init()
 engine.setProperty("rate", 175)
 engine.setProperty("volume", 1.0)
 
 
-# Nova speaks
 def speak(message: str) -> None:
     engine.say(message)
     engine.runAndWait()
 
 
-# Handle commands
 def handle(command: str) -> str:
     command = command.lower().strip()
 
     if "open" in command:
+
+        for name, program in APPS.items():
+            if name in command:
+                subprocess.Popen(program)
+                return f"Opening {name}"
+
         for name, url in SITES.items():
             if name in command:
                 webbrowser.open(url)
                 return f"Opening {name}"
 
-        return "I don't know that website yet"
+        return "I don't know that application or website yet"
 
     return "Sorry, I can't do that yet"
 
 
-# Listen to voice
 def listen() -> str:
     recognizer = sr.Recognizer()
 
@@ -61,7 +69,6 @@ def listen() -> str:
         return "service_error"
 
 
-# Main program
 speak("Hello! I am Nova. How can I help you?")
 
 while True:
@@ -82,3 +89,13 @@ while True:
         response = handle(text)
         print("NOVA:", response)
         speak(response)
+
+
+
+
+
+
+
+
+
+
