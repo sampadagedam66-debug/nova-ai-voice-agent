@@ -1,7 +1,8 @@
 import webbrowser
-import subprocess
 import speech_recognition as sr
 import pyttsx3
+from datetime import datetime
+from urllib.parse import quote
 
 SITES = {
     "youtube": "https://www.youtube.com",
@@ -14,41 +15,66 @@ SITES = {
     "chatgpt": "https://chatgpt.com",
 }
 
-APPS = {
-    "calculator": "calc.exe",
-    "notepad": "notepad.exe",
-}
-
+# Text-to-speech setup
 engine = pyttsx3.init()
 engine.setProperty("rate", 175)
 engine.setProperty("volume", 1.0)
 
 
+# Nova speaks
 def speak(message: str) -> None:
     engine.say(message)
     engine.runAndWait()
 
 
+# Handle commands
 def handle(command: str) -> str:
     command = command.lower().strip()
 
-    if "open" in command:
+    # YouTube search
+    if command.startswith(("youtube search ", "search youtube for ")):
+        if command.startswith("youtube search "):
+            query = command.replace("youtube search ", "", 1)
+        else:
+            query = command.replace("search youtube for ", "", 1)
 
-        for name, program in APPS.items():
-            if name in command:
-                subprocess.Popen(program)
-                return f"Opening {name}"
+        if query.strip():
+            webbrowser.open(
+                f"https://www.youtube.com/results?search_query={quote(query)}"
+            )
+            return f"Searching YouTube for {query}"
 
+    # Google search
+    if command.startswith(("search ", "search for ")):
+        query = command.replace("search for ", "", 1)
+        query = query.replace("search ", "", 1) if command.startswith("search ") else query
+
+        if query.strip():
+            webbrowser.open(f"https://www.google.com/search?q={quote(query)}")
+            return f"Searching Google for {query}"
+
+    # Time and date
+    if "time" in command:
+        return "It is " + datetime.now().strftime("%I:%M %p").lstrip("0")
+
+    if "date" in command or "today" in command:
+        return "Today is " + datetime.now().strftime("%A, %d %B %Y")
+
+    # Website opening
+    command_words = ["open", "launch", "go to", "visit"]
+
+    if any(word in command for word in command_words):
         for name, url in SITES.items():
             if name in command:
                 webbrowser.open(url)
                 return f"Opening {name}"
 
-        return "I don't know that application or website yet"
+        return "I don't know that website yet"
 
     return "Sorry, I can't do that yet"
 
 
+# Listen to voice
 def listen() -> str:
     recognizer = sr.Recognizer()
 
@@ -69,6 +95,7 @@ def listen() -> str:
         return "service_error"
 
 
+# Main program
 speak("Hello! I am Nova. How can I help you?")
 
 while True:
@@ -87,9 +114,8 @@ while True:
 
     elif text:
         response = handle(text)
-        print("NOVA:", response)
+        print("NOVA: ", response)
         speak(response)
-
 
 
 
