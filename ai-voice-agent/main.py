@@ -1,3 +1,4 @@
+import subprocess
 import webbrowser
 import speech_recognition as sr
 import pyttsx3
@@ -14,6 +15,14 @@ SITES = {
     "linkedin": "https://www.linkedin.com",
     "chatgpt": "https://chatgpt.com",
 }
+
+APPS = {
+    "notepad": "notepad",
+    "calculator": "calc",
+    "paint": "mspaint",
+}
+
+WAKE_WORD = "nova"
 
 # Text-to-speech setup
 engine = pyttsx3.init()
@@ -60,6 +69,13 @@ def handle(command: str) -> str:
     if "date" in command or "today" in command:
         return "Today is " + datetime.now().strftime("%A, %d %B %Y")
 
+    # Open Windows apps
+    if any(word in command for word in ("open", "launch", "start")):
+        for name, exe in APPS.items():
+            if name in command:
+                subprocess.Popen(exe)
+                return f"Opening {name}"
+
     # Website opening
     command_words = ["open", "launch", "go to", "visit"]
 
@@ -96,18 +112,24 @@ def listen() -> str:
 
 
 # Main program
-speak("Hello! I am Nova. How can I help you?")
+speak("Hello! I am Nova. Say Nova, followed by your command.")
 
 while True:
     text = listen()
+
+    # Wake word check
+    if text != "service_error":
+        text = text.removeprefix("hey ").strip()
+
+        if not text.startswith(WAKE_WORD):
+            continue  # not talking to Nova, so listen again
+
+        text = text.removeprefix(WAKE_WORD).strip()
 
     if text in ("quit", "exit", "stop"):
         speak("Goodbye!")
         print("NOVA: Goodbye!")
         break
-
-    elif text == "unrecognized":
-        speak("Sorry, I didn't understand that.")
 
     elif text == "service_error":
         speak("Speech recognition service is unavailable.")
