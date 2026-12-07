@@ -1,3 +1,4 @@
+import re
 import subprocess
 import webbrowser
 import speech_recognition as sr
@@ -20,6 +21,7 @@ APPS = {
     "notepad": "notepad",
     "calculator": "calc",
     "paint": "mspaint",
+    "file explorer": "explorer",
 }
 
 WAKE_WORD = "nova"
@@ -34,6 +36,11 @@ engine.setProperty("volume", 1.0)
 def speak(message: str) -> None:
     engine.say(message)
     engine.runAndWait()
+
+
+# Check for whole words only
+def has_word(command: str, *words: str) -> bool:
+    return any(re.search(rf"\b{re.escape(word)}\b", command) for word in words)
 
 
 # Handle commands
@@ -62,26 +69,28 @@ def handle(command: str) -> str:
             webbrowser.open(f"https://www.google.com/search?q={quote(query)}")
             return f"Searching Google for {query}"
 
+    # Greeting
+    if has_word(command, "hello", "hi"):
+        return "Hello! How can I help you?"
+
     # Time and date
-    if "time" in command:
+    if has_word(command, "time"):
         return "It is " + datetime.now().strftime("%I:%M %p").lstrip("0")
 
-    if "date" in command or "today" in command:
+    if has_word(command, "date", "today"):
         return "Today is " + datetime.now().strftime("%A, %d %B %Y")
 
     # Open Windows apps
-    if any(word in command for word in ("open", "launch", "start")):
+    if has_word(command, "open", "launch", "start"):
         for name, exe in APPS.items():
-            if name in command:
+            if has_word(command, name):
                 subprocess.Popen(exe)
                 return f"Opening {name}"
 
     # Website opening
-    command_words = ["open", "launch", "go to", "visit"]
-
-    if any(word in command for word in command_words):
+    if has_word(command, "open", "launch", "go to", "visit"):
         for name, url in SITES.items():
-            if name in command:
+            if has_word(command, name):
                 webbrowser.open(url)
                 return f"Opening {name}"
 
