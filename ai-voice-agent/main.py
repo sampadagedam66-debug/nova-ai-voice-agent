@@ -73,6 +73,10 @@ def handle(command: str) -> str:
     if has_word(command, "hello", "hi"):
         return "Hello! How can I help you?"
 
+    # Help
+    if has_word(command, "help", "what can you do"):
+        return "I can open apps and websites, search Google and YouTube, and tell you the time and date"
+
     # Time and date
     if has_word(command, "time"):
         return "It is " + datetime.now().strftime("%I:%M %p").lstrip("0")
