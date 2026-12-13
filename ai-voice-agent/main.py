@@ -1,5 +1,6 @@
 """Nova: a simple voice assistant for Windows."""
 
+import logging
 import re
 import subprocess
 import webbrowser
@@ -11,6 +12,12 @@ import pyttsx3
 import speech_recognition as sr
 
 WAKE_WORD = "nova"
+
+logging.basicConfig(
+    filename="nova.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
 
 SITES = {
     "youtube": "https://www.youtube.com",
@@ -148,6 +155,7 @@ def main() -> None:
                 continue
 
             command = match.group(1).strip()
+            logging.info("Command received: %s", command)
 
             if command in ("quit", "exit", "stop"):
                 speak("Goodbye!")
