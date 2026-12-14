@@ -86,7 +86,11 @@ def handle(command: str) -> str:
     if has_word(command, "open", "launch", "start", "go to", "visit"):
         for name, exe in APPS.items():
             if has_word(command, name):
-                subprocess.Popen(exe)
+                try:
+                    subprocess.Popen(exe)
+                except OSError:
+                    logging.exception("Could not open %s", name)
+                    return f"Sorry, I couldn't open {name}"
                 return f"Opening {name}"
 
         for name, url in SITES.items():
