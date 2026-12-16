@@ -8,6 +8,7 @@ from datetime import datetime
 from urllib.parse import quote_plus
 
 import psutil
+import pyautogui
 import pyttsx3
 import speech_recognition as sr
 
@@ -100,6 +101,19 @@ def handle(command: str) -> str:
 
         return "I don't know that app or website yet"
 
+    # Volume control
+    if has_word(command, "volume up", "louder"):
+        pyautogui.press("volumeup", presses=5)
+        return "Volume increased"
+
+    if has_word(command, "volume down", "quieter"):
+        pyautogui.press("volumedown", presses=5)
+        return "Volume decreased"
+
+    if has_word(command, "mute", "unmute"):
+        pyautogui.press("volumemute")
+        return "Toggled mute"
+
     # System status
     if has_word(command, "system status", "cpu", "ram"):
         return system_status()
@@ -115,7 +129,7 @@ def handle(command: str) -> str:
     if has_word(command, "help", "what can you do"):
         return (
             "I can open apps and websites, search Google and YouTube, "
-            "and tell you the time, date and system status"
+            "control the volume, and tell you the time, date and system status"
         )
 
     # Greeting
