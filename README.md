@@ -1,7 +1,6 @@
 # Nova AI Voice Agent 
 
-Nova is a Python-based voice assistant that listens to voice commands and performs simple tasks like opening websites, searching Google and finding videos on YouTube. It combines speech recognition with text-to-speech to create a basic hands-free desktop assistant.
-
+Nova is a Python-based voice assistant that listens to voice commands and performs simple tasks like opening websites, searching Google and finding videos on YouTube.
 ## Features
 
 - **Voice Interaction:** Listens to spoken commands through a microphone.
